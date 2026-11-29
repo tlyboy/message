@@ -15,7 +15,7 @@
 npm install @tlyboy/message
 ```
 
-Requires Node.js 22.13 or later.
+Requires Node.js 22.13 or later. Published as ESM only.
 
 ## Usage
 
@@ -23,7 +23,7 @@ Requires Node.js 22.13 or later.
 // ESM
 import { message } from '@tlyboy/message'
 
-// CommonJS
+// CommonJS (require(esm) is supported since Node.js 22.12)
 const { message } = require('@tlyboy/message')
 ```
 

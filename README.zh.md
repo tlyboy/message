@@ -15,7 +15,7 @@
 npm install @tlyboy/message
 ```
 
-需要 Node.js 22.13 及以上版本。
+需要 Node.js 22.13 及以上版本，仅发布 ESM。
 
 ## 使用说明
 
@@ -23,7 +23,7 @@ npm install @tlyboy/message
 // ESM
 import { message } from '@tlyboy/message'
 
-// CommonJS
+// CommonJS（Node.js 22.12 起支持 require ESM）
 const { message } = require('@tlyboy/message')
 ```
 
