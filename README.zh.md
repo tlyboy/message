@@ -54,7 +54,23 @@ message.success('done') // ✅ done
 
 - 设置 `format: null` 可以只输出文字、不加样式。
 - 多次调用会与之前的配置合并，把某一级设为 `undefined` 即恢复默认。
-- 配置对整个进程生效，应在应用或 CLI 里设置，不要在供他人依赖的库里调用。
+- 配置对整个进程生效，应在应用或 CLI 里设置；库里请改用 `message.create()`。
+
+### 独立实例
+
+`message.create()` 返回一个拥有独立标签的实例。它会继承全局配置（包括之后的 `message.config()`），自身的设置优先，且不会影响外部。
+
+```ts
+const log = message.create({ info: '📦' })
+
+log.info('installing') // 📦 installing
+log.success('done') // 跟随全局的 success 标签
+message.info('hi') //  INFO  hi
+
+log.config({ error: '💥' }) // 只影响 log
+```
+
+实例可以用 `log.create()` 继续嵌套。在 `log.config()` 里把某一级设为 `undefined`，会回退到继承来的标签。
 
 颜色会根据 `NO_COLOR`、`FORCE_COLOR` 以及 stdout 是否为 TTY 自动处理。
 

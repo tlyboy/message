@@ -94,3 +94,48 @@ describe('message.config', () => {
     expect(lines()).toEqual(['💬 a'])
   })
 })
+
+describe('message.create', () => {
+  it('overrides labels without touching the parent', () => {
+    const scoped = message.create({ info: '💬' })
+
+    scoped.info('a')
+    message.info('b')
+
+    expect(lines()).toEqual(['💬 a', ' INFO  b'])
+  })
+
+  it('inherits the parent config, including later config calls', () => {
+    const scoped = message.create({ info: '💬' })
+
+    message.config({ info: 'ℹ', error: '❌' })
+    scoped.info('a')
+    scoped.error('b')
+    message.info('c')
+
+    expect(lines()).toEqual(['💬 a', '❌ b', 'ℹ c'])
+  })
+
+  it('keeps config on a child local and falls back to the parent on undefined', () => {
+    message.config({ success: '✅' })
+    const scoped = message.create()
+
+    scoped.config({ success: '🎉' })
+    scoped.success('a')
+    message.success('b')
+
+    scoped.config({ success: undefined })
+    scoped.success('c')
+
+    expect(lines()).toEqual(['🎉 a', '✅ b', '✅ c'])
+  })
+
+  it('supports nested instances', () => {
+    const child = message.create({ info: '💬' }).create({ error: '❌' })
+
+    child.info('a')
+    child.error('b')
+
+    expect(lines()).toEqual(['💬 a', '❌ b'])
+  })
+})

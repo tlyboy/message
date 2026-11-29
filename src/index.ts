@@ -19,10 +19,16 @@ export type Logger = (...data: unknown[]) => void
 
 export interface Message extends Record<Level, Logger> {
   /**
-   * Override labels for every later call. Options merge with the current ones;
-   * set a level to `undefined` to restore its default.
+   * Override labels of this instance for every later call. Options merge with
+   * the current ones; set a level to `undefined` to fall back to the inherited
+   * or default label.
    */
   config(options: MessageOptions): void
+  /**
+   * Create a child instance. It inherits this instance's labels, including
+   * later `config()` calls, and its own `config()` only affects itself.
+   */
+  create(options?: MessageOptions): Message
 }
 
 const defaults: Record<Level, Required<LabelOptions>> = {
@@ -41,22 +47,42 @@ function render(level: Level, label: Label | undefined): string {
   return format ? styleText(format, ` ${text} `) : text
 }
 
-let options: MessageOptions = {}
+/** Merge options, treating `undefined` as "remove this level". */
+function merge(base: MessageOptions, overrides: MessageOptions): MessageOptions {
+  const result = { ...base }
 
-function createLogger(level: Level): Logger {
-  return (...data) => {
-    const label = render(level, options[level])
+  for (const [level, label] of Object.entries(overrides) as [Level, Label | undefined][]) {
+    if (label === undefined) delete result[level]
+    else result[level] = label
+  }
 
-    for (const item of data) console.log(`${label} ${item}`)
+  return result
+}
+
+function createMessage(initial: MessageOptions, inherited?: () => MessageOptions): Message {
+  let own = merge({}, initial)
+  const resolve = (): MessageOptions => ({ ...inherited?.(), ...own })
+
+  const createLogger =
+    (level: Level): Logger =>
+    (...data) => {
+      const label = render(level, resolve()[level])
+
+      for (const item of data) console.log(`${label} ${item}`)
+    }
+
+  return {
+    info: createLogger('info'),
+    success: createLogger('success'),
+    error: createLogger('error'),
+    warning: createLogger('warning'),
+    config(overrides) {
+      own = merge(own, overrides)
+    },
+    create(options = {}) {
+      return createMessage(options, resolve)
+    },
   }
 }
 
-export const message: Message = {
-  info: createLogger('info'),
-  success: createLogger('success'),
-  error: createLogger('error'),
-  warning: createLogger('warning'),
-  config(overrides) {
-    options = { ...options, ...overrides }
-  },
-}
+export const message: Message = createMessage({})
