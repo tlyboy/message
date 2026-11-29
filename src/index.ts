@@ -38,13 +38,26 @@ const builtin: Record<Level, Required<LabelOptions>> = {
   warning: { text: 'WARN', format: ['black', 'bgYellow'] },
 }
 
+/** error and warning go to stderr so they stay visible when stdout is redirected. */
+const toStderr: Record<Level, boolean> = {
+  info: false,
+  success: false,
+  error: true,
+  warning: true,
+}
+
 function render(level: Level, label: Label | undefined): string {
   if (typeof label === 'string') return label
 
   const text = label?.text ?? builtin[level].text
   const format = label?.format === undefined ? builtin[level].format : label.format
 
-  return format ? styleText(format, ` ${text} `) : text
+  if (!format) return text
+
+  // Decide on colors by the stream the line is written to.
+  return styleText(format, ` ${text} `, {
+    stream: toStderr[level] ? process.stderr : process.stdout,
+  })
 }
 
 const copy = (label: Label): Label => (typeof label === 'string' ? label : { ...label })
@@ -68,8 +81,9 @@ function createInstance(defaults: MessageDefaults): Message {
   for (const level of Object.keys(builtin) as Level[]) {
     instance[level] = (...data) => {
       const label = render(level, instance.defaults[level])
+      const write = toStderr[level] ? console.error : console.log
 
-      for (const item of data) console.log(`${label} ${item}`)
+      for (const item of data) write(`${label} ${item}`)
     }
   }
 

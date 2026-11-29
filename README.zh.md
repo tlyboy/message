@@ -70,7 +70,7 @@ log.defaults.error = '💥' // 只影响 log
 
 实例也能继续创建实例：`log.create()`。
 
-颜色会根据 `NO_COLOR`、`FORCE_COLOR` 以及 stdout 是否为 TTY 自动处理。
+`info`、`success` 输出到 stdout，`error`、`warning` 输出到 stderr，重定向 stdout 时错误信息依然可见。颜色会根据 `NO_COLOR`、`FORCE_COLOR` 以及对应的输出流是否为 TTY 自动处理。
 
 ### 开发
 

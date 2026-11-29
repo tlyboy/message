@@ -70,7 +70,7 @@ log.defaults.error = '💥' // only affects log
 
 Instances can create instances too: `log.create()`.
 
-Colors follow `NO_COLOR`, `FORCE_COLOR` and whether stdout is a TTY.
+`info` and `success` are written to stdout, `error` and `warning` to stderr, so errors stay visible when stdout is redirected. Colors follow `NO_COLOR`, `FORCE_COLOR` and whether each stream is a TTY.
 
 ### Development
 

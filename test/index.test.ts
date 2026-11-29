@@ -1,11 +1,17 @@
-import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { message } from '../src'
 
-let log: MockInstance<typeof console.log>
+let output: { stream: 'stdout' | 'stderr'; line: string }[]
 
 beforeEach(() => {
   vi.stubEnv('NO_COLOR', '1')
-  log = vi.spyOn(console, 'log').mockImplementation(() => {})
+  output = []
+  vi.spyOn(console, 'log').mockImplementation((...args) => {
+    output.push({ stream: 'stdout', line: args.join(' ') })
+  })
+  vi.spyOn(console, 'error').mockImplementation((...args) => {
+    output.push({ stream: 'stderr', line: args.join(' ') })
+  })
 })
 
 afterEach(() => {
@@ -14,7 +20,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-const lines = () => log.mock.calls.map((args) => args.join(' '))
+const lines = () => output.map((o) => o.line)
 
 describe('message', () => {
   it('prints default labels', () => {
@@ -24,6 +30,15 @@ describe('message', () => {
     message.warning('d')
 
     expect(lines()).toEqual([' INFO  a', ' DONE  b', ' ERROR  c', ' WARN  d'])
+  })
+
+  it('writes info and success to stdout, error and warning to stderr', () => {
+    message.info('a')
+    message.success('b')
+    message.error('c')
+    message.warning('d')
+
+    expect(output.map((o) => o.stream)).toEqual(['stdout', 'stdout', 'stderr', 'stderr'])
   })
 
   it('prints each argument on its own line', () => {
