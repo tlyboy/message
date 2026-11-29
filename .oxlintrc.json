@@ -1,9 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "unicorn", "import", "node"],
-  "categories": {
-    "correctness": "error",
-    "suspicious": "warn"
-  },
+  "plugins": ["node", "typescript", "unicorn", "oxc"],
+  "categories": { "correctness": "error" },
+  "env": { "node": true },
   "ignorePatterns": ["dist"]
 }

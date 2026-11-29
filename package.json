@@ -12,7 +12,7 @@
     "url": "https://github.com/tlyboy/message/issues"
   },
   "license": "MIT",
-  "author": "Guany",
+  "author": "tlyboy",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/tlyboy/message.git"
@@ -27,12 +27,16 @@
     ".": "./dist/index.mjs",
     "./package.json": "./package.json"
   },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "scripts": {
     "build": "tsdown",
     "dev": "tsdown --watch",
     "lint": "oxlint",
-    "format": "oxfmt",
-    "format:check": "oxfmt --check",
+    "format": "oxfmt .",
+    "format:check": "oxfmt --check .",
     "typecheck": "tsc --noEmit",
     "prepublishOnly": "pnpm build"
   },
