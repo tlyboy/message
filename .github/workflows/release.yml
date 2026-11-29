@@ -4,16 +4,15 @@ on:
   push:
     tags: ['v*']
 
-# Publishes to npm with trusted publishing (OIDC): no npm token is stored, and
-# npm adds provenance on its own. On npmjs.com, limit the trusted publisher to
-# this repository, `release.yml` and the `npm` environment. In the repository
-# settings, give the `npm` environment required reviewers so every publish
-# needs an approval.
+# Stages the package on npm with trusted publishing (OIDC): no npm token is
+# stored, and npm adds provenance on its own. The trusted publisher on
+# npmjs.com is stage-only, so the version goes live only after a maintainer
+# approves it with 2FA, on the package's Staged Packages tab or with
+# `npm stage approve <stage-id>`.
 
 jobs:
   release:
     runs-on: ubuntu-latest
-    environment: npm
     permissions:
       contents: write
       id-token: write
@@ -29,12 +28,12 @@ jobs:
           node-version: lts/*
           cache: pnpm
 
-      # Trusted publishing needs npm 11.5.1 or later.
+      # Staged publishing needs npm 11.15.0 or later.
       - run: npm install -g npm@latest && npm --version
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
-      - run: npm publish
+      - run: npm stage publish
 
       # Create a GitHub release with notes generated from conventional commits.
       - run: npx changelogithub

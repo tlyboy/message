@@ -105,7 +105,7 @@ pnpm typecheck
 pnpm release
 ```
 
-[bumpp](https://github.com/antfu-collective/bumpp) bumps the version, commits, tags and pushes. The tag triggers the release workflow. After it is approved in the `npm` environment, it publishes to npm with trusted publishing (provenance included) and creates a GitHub release with [changelogithub](https://github.com/antfu/changelogithub).
+[bumpp](https://github.com/antfu-collective/bumpp) bumps the version, commits, tags and pushes. The tag triggers the release workflow, which stages the package on npm with trusted publishing (provenance included) and creates a GitHub release with [changelogithub](https://github.com/antfu/changelogithub). The version goes live after a maintainer approves it with 2FA on the package's Staged Packages tab on npmjs.com, or with `npm stage approve <stage-id>`.
 
 ## License
 
