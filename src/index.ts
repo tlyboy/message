@@ -1,35 +1,8 @@
 import { styleText } from 'node:util'
+import { loadTheme } from './theme'
+import type { Label, LabelOptions, Level, Message, MessageDefaults } from './types'
 
-export type Format = Parameters<typeof styleText>[0]
-
-export type Level = 'info' | 'success' | 'error' | 'warning'
-
-export interface LabelOptions {
-  text: string
-  /** `styleText` format for the label. `null` prints the text as is. */
-  format?: Format | null
-}
-
-/** A string is printed as is, e.g. an emoji. */
-export type Label = string | LabelOptions
-
-export type MessageDefaults = Partial<Record<Level, Label>>
-
-export type Logger = (...data: unknown[]) => void
-
-export interface Message extends Record<Level, Logger> {
-  /**
-   * Labels used by this instance, read on every call. Change a level or
-   * replace the whole object; a missing or `undefined` level uses the
-   * built-in label.
-   */
-  defaults: MessageDefaults
-  /**
-   * Create a new instance from a copy of this instance's defaults merged
-   * with `config`. Later changes to either side don't affect the other.
-   */
-  create(config?: MessageDefaults): Message
-}
+export type * from './types'
 
 const builtin: Record<Level, Required<LabelOptions>> = {
   info: { text: 'INFO', format: ['black', 'bgBlue'] },
@@ -82,7 +55,7 @@ function createInstance(defaults: MessageDefaults): Message {
 
   for (const level of Object.keys(builtin) as Level[]) {
     instance[level] = (...data) => {
-      const label = render(level, instance.defaults[level])
+      const label = render(level, instance.defaults[level] ?? loadTheme()[level])
       const write = toStderr[level] ? console.error : console.log
 
       for (const item of data) write(`${label} ${item}`)

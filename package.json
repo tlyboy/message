@@ -39,10 +39,12 @@
     "format:check": "oxfmt --check .",
     "typecheck": "tsc --noEmit",
     "prepublishOnly": "pnpm build",
-    "test": "vitest"
+    "test": "vitest",
+    "release": "bumpp"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
+    "bumpp": "^12.3.0",
     "oxfmt": "^0.80.0",
     "oxlint": "^1.95.0",
     "tsdown": "^0.23.7",

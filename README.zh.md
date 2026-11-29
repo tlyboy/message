@@ -70,6 +70,22 @@ log.defaults.error = '💥' // 只影响 log
 
 实例也能继续创建实例：`log.create()`。
 
+### 主题文件
+
+终端用户可以通过 `~/.config/tlyboy/message.json`（或 `$XDG_CONFIG_HOME/tlyboy/message.json`）给所有基于本包的 CLI 统一换主题，格式与 `message.defaults` 相同：
+
+```json
+{
+  "info": "💬",
+  "success": "✅",
+  "error": { "text": "失败", "format": ["white", "bgRed"] }
+}
+```
+
+- 主题只替换内置标签，代码里通过 `message.defaults` 或 `message.create()` 设置的标签依然优先。
+- 文件在第一次输出时读取一次；文件不存在、格式错误或某一项无效时都会被忽略。
+- 设置 `TLYBOY_MESSAGE_CONFIG` 可以指定其他文件，设为 `false` 则关闭主题。
+
 `info`、`success` 输出到 stdout，`error`、`warning` 输出到 stderr，重定向 stdout 时错误信息依然可见。颜色会根据 `NO_COLOR`、`FORCE_COLOR` 以及对应的输出流是否为 TTY 自动处理。
 
 ### 开发
@@ -82,6 +98,14 @@ pnpm lint
 pnpm format
 pnpm typecheck
 ```
+
+### 发版
+
+```sh
+pnpm release
+```
+
+[bumpp](https://github.com/antfu-collective/bumpp) 会升级版本号、提交、打 tag 并推送。tag 会触发 release workflow，带 provenance 发布到 npm，并用 [changelogithub](https://github.com/antfu/changelogithub) 创建 GitHub Release。
 
 ## 使用许可
 
