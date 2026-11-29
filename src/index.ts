@@ -18,11 +18,12 @@ export type MessageOptions = Partial<Record<Level, Label>>
 export type Logger = (...data: unknown[]) => void
 
 export interface Message extends Record<Level, Logger> {
-  /** Create a new instance that overrides the labels of this one. */
-  create(options?: MessageOptions): Message
+  /**
+   * Override labels for every later call. Options merge with the current ones;
+   * set a level to `undefined` to restore its default.
+   */
+  config(options: MessageOptions): void
 }
-
-const levels: Level[] = ['info', 'success', 'error', 'warning']
 
 const defaults: Record<Level, Required<LabelOptions>> = {
   info: { text: 'INFO', format: ['black', 'bgBlue'] },
@@ -40,20 +41,22 @@ function render(level: Level, label: Label | undefined): string {
   return format ? styleText(format, ` ${text} `) : text
 }
 
-function createMessage(options: MessageOptions): Message {
-  const instance = {
-    create: (overrides: MessageOptions = {}) => createMessage({ ...options, ...overrides }),
-  } as Message
+let options: MessageOptions = {}
 
-  for (const level of levels) {
-    instance[level] = (...data) => {
-      const label = render(level, options[level])
+function createLogger(level: Level): Logger {
+  return (...data) => {
+    const label = render(level, options[level])
 
-      for (const item of data) console.log(`${label} ${item}`)
-    }
+    for (const item of data) console.log(`${label} ${item}`)
   }
-
-  return instance
 }
 
-export const message: Message = createMessage({})
+export const message: Message = {
+  info: createLogger('info'),
+  success: createLogger('success'),
+  error: createLogger('error'),
+  warning: createLogger('warning'),
+  config(overrides) {
+    options = { ...options, ...overrides }
+  },
+}

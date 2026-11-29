@@ -39,20 +39,22 @@ message.info('first', 'second')
 
 ### 自定义标签
 
-`message.create()` 会返回一个新实例。传入字符串时原样输出，可以是 emoji 或任意文字；没传的级别保持默认标签。
+在程序入口调用一次 `message.config()`，之后各处照常使用 `message.xxx()`。传入字符串时原样输出，可以是 emoji 或任意文字；没设置的级别保持默认标签。
 
 ```ts
-const log = message.create({
+message.config({
   info: '💬',
   success: '✅',
   warning: { text: '警告' }, // 沿用默认的黄色底
   error: { text: 'ERR', format: ['white', 'bgMagenta'] }, // 任意 styleText 格式
 })
 
-log.success('done') // ✅ done
+message.success('done') // ✅ done
 ```
 
-设置 `format: null` 可以只输出文字、不加样式。新实例还能继续 `log.create()` 扩展，父实例不受影响。
+- 设置 `format: null` 可以只输出文字、不加样式。
+- 多次调用会与之前的配置合并，把某一级设为 `undefined` 即恢复默认。
+- 配置对整个进程生效，应在应用或 CLI 里设置，不要在供他人依赖的库里调用。
 
 颜色会根据 `NO_COLOR`、`FORCE_COLOR` 以及 stdout 是否为 TTY 自动处理。
 

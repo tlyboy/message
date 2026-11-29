@@ -39,20 +39,22 @@ message.info('first', 'second')
 
 ### Custom labels
 
-`message.create()` returns a new instance. A string is printed as is, so you can pass an emoji or any text. Levels you leave out keep the default label.
+Call `message.config()` once, for example at your app's entry, and keep using `message.xxx()` everywhere. A string is printed as is, so you can pass an emoji or any text. Levels you leave out keep the default label.
 
 ```ts
-const log = message.create({
+message.config({
   info: '💬',
   success: '✅',
   warning: { text: '警告' }, // keeps the default yellow badge
   error: { text: 'ERR', format: ['white', 'bgMagenta'] }, // any styleText format
 })
 
-log.success('done') // ✅ done
+message.success('done') // ✅ done
 ```
 
-Pass `format: null` to print the text without styling. Instances can be extended again with `log.create()`, and the parent is left unchanged.
+- Pass `format: null` to print the text without styling.
+- Later calls merge with earlier ones. Set a level to `undefined` to restore its default.
+- The config is global to the process. Set it in apps and CLIs, not in libraries that others depend on.
 
 Colors follow `NO_COLOR`, `FORCE_COLOR` and whether stdout is a TTY.
 

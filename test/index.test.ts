@@ -9,6 +9,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  message.config({ info: undefined, success: undefined, error: undefined, warning: undefined })
   vi.unstubAllEnvs()
   vi.restoreAllMocks()
 })
@@ -40,13 +41,13 @@ describe('message', () => {
   })
 })
 
-describe('message.create', () => {
+describe('message.config', () => {
   it('prints string labels as is and keeps defaults for the rest', () => {
-    const emoji = message.create({ info: '💬', success: '✅' })
+    message.config({ info: '💬', success: '✅' })
 
-    emoji.info('a')
-    emoji.success('b')
-    emoji.error('c')
+    message.info('a')
+    message.success('b')
+    message.error('c')
 
     expect(lines()).toEqual(['💬 a', '✅ b', ' ERROR  c'])
   })
@@ -54,15 +55,15 @@ describe('message.create', () => {
   it('accepts text with a custom or no format', () => {
     vi.stubEnv('NO_COLOR', '')
     vi.stubEnv('FORCE_COLOR', '1')
-    const zh = message.create({
+    message.config({
       success: { text: '成功' },
       error: { text: '失败', format: null },
       info: { text: 'i', format: 'cyan' },
     })
 
-    zh.success('a')
-    zh.error('b')
-    zh.info('c')
+    message.success('a')
+    message.error('b')
+    message.info('c')
 
     const [success, error, info] = lines()
     expect(success).toContain('\u001B[42m')
@@ -71,15 +72,25 @@ describe('message.create', () => {
     expect(info).toContain('\u001B[36m')
   })
 
-  it('inherits from the parent instance without changing it', () => {
-    const parent = message.create({ info: '💬' })
-    const child = parent.create({ error: '❌' })
+  it('merges with earlier config and restores a level set to undefined', () => {
+    message.config({ info: '💬' })
+    message.config({ error: '❌' })
+    message.info('a')
+    message.error('b')
 
-    child.info('a')
-    child.error('b')
-    parent.error('c')
-    message.info('d')
+    message.config({ info: undefined })
+    message.info('c')
+    message.error('d')
 
-    expect(lines()).toEqual(['💬 a', '❌ b', ' ERROR  c', ' INFO  d'])
+    expect(lines()).toEqual(['💬 a', '❌ b', ' INFO  c', '❌ d'])
+  })
+
+  it('applies to loggers destructured before config', () => {
+    const { info } = message
+
+    message.config({ info: '💬' })
+    info('a')
+
+    expect(lines()).toEqual(['💬 a'])
   })
 })
