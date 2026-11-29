@@ -105,7 +105,7 @@ pnpm typecheck
 pnpm release
 ```
 
-[bumpp](https://github.com/antfu-collective/bumpp) 会升级版本号、提交、打 tag 并推送。tag 会触发 release workflow，带 provenance 发布到 npm，并用 [changelogithub](https://github.com/antfu/changelogithub) 创建 GitHub Release。
+[bumpp](https://github.com/antfu-collective/bumpp) 会升级版本号、提交、打 tag 并推送。tag 会触发 release workflow，在 `npm` environment 中审批通过后，通过 trusted publishing 发布到 npm（自动附带 provenance），并用 [changelogithub](https://github.com/antfu/changelogithub) 创建 GitHub Release。
 
 ## 使用许可
 
