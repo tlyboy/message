@@ -1,7 +1,7 @@
 {
   "name": "@tlyboy/message",
   "version": "4.0.0",
-  "description": "Terminal message",
+  "description": "💬 Labeled terminal messages with zero dependencies",
   "keywords": [
     "log",
     "message",

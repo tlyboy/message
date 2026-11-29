@@ -37,7 +37,7 @@ function render(level: Level, label: Label | undefined): string {
 
 const copy = (label: Label): Label => (typeof label === 'string' ? label : { ...label })
 
-/** Copy `base` and apply `config`, skipping `undefined` like axios does. */
+/** Copy `base` and apply `config`, skipping `undefined` values. */
 function mergeDefaults(base: MessageDefaults, config: MessageDefaults): MessageDefaults {
   const result: MessageDefaults = {}
 

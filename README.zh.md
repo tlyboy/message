@@ -40,7 +40,7 @@ message.info('first', 'second')
 
 ### 自定义标签
 
-和 `axios.defaults` 一样，`message.defaults` 保存着各级标签，每次输出时读取。在程序入口设置一次，之后各处照常使用 `message.xxx()`。传入字符串时原样输出，可以是 emoji 或任意文字；没设置的级别保持内置标签。
+`message.defaults` 保存着各级标签，每次输出时读取。在程序入口设置一次，之后各处照常使用 `message.xxx()`。传入字符串时原样输出，可以是 emoji 或任意文字；没设置的级别保持内置标签。
 
 ```ts
 message.defaults.info = '💬'
@@ -57,7 +57,7 @@ message.success('done') // ✅ done
 
 ### 实例
 
-和 `axios.create()` 一样，`message.create()` 返回一个新实例，它的 defaults 是当前 `message.defaults` 的拷贝再合并传入的配置。创建之后，双方的修改互不影响。
+`message.create()` 返回一个新实例，它的 defaults 是当前 `message.defaults` 的拷贝再合并传入的配置。创建之后，双方的修改互不影响。
 
 ```ts
 const log = message.create({ info: '📦' })

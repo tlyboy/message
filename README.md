@@ -40,7 +40,7 @@ message.info('first', 'second')
 
 ### Custom labels
 
-Like `axios.defaults`, `message.defaults` holds the labels and is read on every call. Set it once, for example at your app's entry, and keep using `message.xxx()` everywhere. A string is printed as is, so you can pass an emoji or any text. Levels you leave out keep the built-in label.
+`message.defaults` holds the labels and is read on every call. Set it once, for example at your app's entry, and keep using `message.xxx()` everywhere. A string is printed as is, so you can pass an emoji or any text. Levels you leave out keep the built-in label.
 
 ```ts
 message.defaults.info = '💬'
@@ -57,7 +57,7 @@ message.success('done') // ✅ done
 
 ### Instances
 
-Like `axios.create()`, `message.create()` returns a new instance whose defaults are a copy of the current `message.defaults` merged with the given config. After that, changes on either side don't affect the other.
+`message.create()` returns a new instance whose defaults are a copy of the current `message.defaults` merged with the given config. After that, changes on either side don't affect the other.
 
 ```ts
 const log = message.create({ info: '📦' })
