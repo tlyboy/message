@@ -7,6 +7,7 @@
 | 语言 | TypeScript              |
 | 着色 | `node:util` `styleText` |
 | 构建 | tsdown                  |
+| 测试 | Vitest                  |
 | 规范 | oxlint、oxfmt           |
 
 ## 安装

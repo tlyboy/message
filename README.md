@@ -7,6 +7,7 @@
 | Language | TypeScript              |
 | Styling  | `node:util` `styleText` |
 | Build    | tsdown                  |
+| Test     | Vitest                  |
 | Lint     | oxlint, oxfmt           |
 
 ## Install
