@@ -9,7 +9,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  message.config({ info: undefined, success: undefined, error: undefined, warning: undefined })
+  message.defaults = {}
   vi.unstubAllEnvs()
   vi.restoreAllMocks()
 })
@@ -41,9 +41,10 @@ describe('message', () => {
   })
 })
 
-describe('message.config', () => {
-  it('prints string labels as is and keeps defaults for the rest', () => {
-    message.config({ info: '💬', success: '✅' })
+describe('message.defaults', () => {
+  it('prints string labels as is and keeps built-in labels for the rest', () => {
+    message.defaults.info = '💬'
+    message.defaults.success = '✅'
 
     message.info('a')
     message.success('b')
@@ -55,11 +56,11 @@ describe('message.config', () => {
   it('accepts text with a custom or no format', () => {
     vi.stubEnv('NO_COLOR', '')
     vi.stubEnv('FORCE_COLOR', '1')
-    message.config({
+    message.defaults = {
       success: { text: '成功' },
       error: { text: '失败', format: null },
       info: { text: 'i', format: 'cyan' },
-    })
+    }
 
     message.success('a')
     message.error('b')
@@ -72,23 +73,23 @@ describe('message.config', () => {
     expect(info).toContain('\u001B[36m')
   })
 
-  it('merges with earlier config and restores a level set to undefined', () => {
-    message.config({ info: '💬' })
-    message.config({ error: '❌' })
+  it('restores the built-in label when a level is removed', () => {
+    message.defaults.info = '💬'
     message.info('a')
-    message.error('b')
 
-    message.config({ info: undefined })
+    delete message.defaults.info
+    message.info('b')
+
+    message.defaults.info = undefined
     message.info('c')
-    message.error('d')
 
-    expect(lines()).toEqual(['💬 a', '❌ b', ' INFO  c', '❌ d'])
+    expect(lines()).toEqual(['💬 a', ' INFO  b', ' INFO  c'])
   })
 
-  it('applies to loggers destructured before config', () => {
+  it('applies to loggers destructured earlier', () => {
     const { info } = message
 
-    message.config({ info: '💬' })
+    message.defaults.info = '💬'
     info('a')
 
     expect(lines()).toEqual(['💬 a'])
@@ -96,41 +97,34 @@ describe('message.config', () => {
 })
 
 describe('message.create', () => {
-  it('overrides labels without touching the parent', () => {
-    const scoped = message.create({ info: '💬' })
+  it('merges config over a copy of the current defaults', () => {
+    message.defaults.success = '✅'
+    const log = message.create({ info: '📦', error: undefined })
 
-    scoped.info('a')
-    message.info('b')
-
-    expect(lines()).toEqual(['💬 a', ' INFO  b'])
-  })
-
-  it('inherits the parent config, including later config calls', () => {
-    const scoped = message.create({ info: '💬' })
-
-    message.config({ info: 'ℹ', error: '❌' })
-    scoped.info('a')
-    scoped.error('b')
+    log.info('a')
+    log.success('b')
     message.info('c')
 
-    expect(lines()).toEqual(['💬 a', '❌ b', 'ℹ c'])
+    expect(log.defaults).toEqual({ success: '✅', info: '📦' })
+    expect(lines()).toEqual(['📦 a', '✅ b', ' INFO  c'])
   })
 
-  it('keeps config on a child local and falls back to the parent on undefined', () => {
-    message.config({ success: '✅' })
-    const scoped = message.create()
+  it('is independent from the parent after creation', () => {
+    message.defaults.error = { text: 'E' }
+    const log = message.create()
 
-    scoped.config({ success: '🎉' })
-    scoped.success('a')
-    message.success('b')
+    message.defaults.success = '✅'
+    log.defaults.info = '📦'
+    ;(log.defaults.error as { text: string }).text = 'X'
 
-    scoped.config({ success: undefined })
-    scoped.success('c')
+    log.success('a')
+    message.info('b')
+    message.error('c')
 
-    expect(lines()).toEqual(['🎉 a', '✅ b', '✅ c'])
+    expect(lines()).toEqual([' DONE  a', ' INFO  b', ' E  c'])
   })
 
-  it('supports nested instances', () => {
+  it('supports creating from an instance', () => {
     const child = message.create({ info: '💬' }).create({ error: '❌' })
 
     child.info('a')

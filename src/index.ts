@@ -13,25 +13,25 @@ export interface LabelOptions {
 /** A string is printed as is, e.g. an emoji. */
 export type Label = string | LabelOptions
 
-export type MessageOptions = Partial<Record<Level, Label>>
+export type MessageDefaults = Partial<Record<Level, Label>>
 
 export type Logger = (...data: unknown[]) => void
 
 export interface Message extends Record<Level, Logger> {
   /**
-   * Override labels of this instance for every later call. Options merge with
-   * the current ones; set a level to `undefined` to fall back to the inherited
-   * or default label.
+   * Labels used by this instance, read on every call. Change a level or
+   * replace the whole object; a missing or `undefined` level uses the
+   * built-in label.
    */
-  config(options: MessageOptions): void
+  defaults: MessageDefaults
   /**
-   * Create a child instance. It inherits this instance's labels, including
-   * later `config()` calls, and its own `config()` only affects itself.
+   * Create a new instance from a copy of this instance's defaults merged
+   * with `config`. Later changes to either side don't affect the other.
    */
-  create(options?: MessageOptions): Message
+  create(config?: MessageDefaults): Message
 }
 
-const defaults: Record<Level, Required<LabelOptions>> = {
+const builtin: Record<Level, Required<LabelOptions>> = {
   info: { text: 'INFO', format: ['black', 'bgBlue'] },
   success: { text: 'DONE', format: ['black', 'bgGreen'] },
   error: { text: 'ERROR', format: ['black', 'bgRed'] },
@@ -41,48 +41,41 @@ const defaults: Record<Level, Required<LabelOptions>> = {
 function render(level: Level, label: Label | undefined): string {
   if (typeof label === 'string') return label
 
-  const text = label?.text ?? defaults[level].text
-  const format = label?.format === undefined ? defaults[level].format : label.format
+  const text = label?.text ?? builtin[level].text
+  const format = label?.format === undefined ? builtin[level].format : label.format
 
   return format ? styleText(format, ` ${text} `) : text
 }
 
-/** Merge options, treating `undefined` as "remove this level". */
-function merge(base: MessageOptions, overrides: MessageOptions): MessageOptions {
-  const result = { ...base }
+const copy = (label: Label): Label => (typeof label === 'string' ? label : { ...label })
 
-  for (const [level, label] of Object.entries(overrides) as [Level, Label | undefined][]) {
-    if (label === undefined) delete result[level]
-    else result[level] = label
+/** Copy `base` and apply `config`, skipping `undefined` like axios does. */
+function mergeDefaults(base: MessageDefaults, config: MessageDefaults): MessageDefaults {
+  const result: MessageDefaults = {}
+
+  for (const source of [base, config]) {
+    for (const [level, label] of Object.entries(source) as [Level, Label | undefined][]) {
+      if (label !== undefined) result[level] = copy(label)
+    }
   }
 
   return result
 }
 
-function createMessage(initial: MessageOptions, inherited?: () => MessageOptions): Message {
-  let own = merge({}, initial)
-  const resolve = (): MessageOptions => ({ ...inherited?.(), ...own })
+function createInstance(defaults: MessageDefaults): Message {
+  const instance = { defaults } as Message
 
-  const createLogger =
-    (level: Level): Logger =>
-    (...data) => {
-      const label = render(level, resolve()[level])
+  for (const level of Object.keys(builtin) as Level[]) {
+    instance[level] = (...data) => {
+      const label = render(level, instance.defaults[level])
 
       for (const item of data) console.log(`${label} ${item}`)
     }
-
-  return {
-    info: createLogger('info'),
-    success: createLogger('success'),
-    error: createLogger('error'),
-    warning: createLogger('warning'),
-    config(overrides) {
-      own = merge(own, overrides)
-    },
-    create(options = {}) {
-      return createMessage(options, resolve)
-    },
   }
+
+  instance.create = (config = {}) => createInstance(mergeDefaults(instance.defaults, config))
+
+  return instance
 }
 
-export const message: Message = createMessage({})
+export const message: Message = createInstance({})

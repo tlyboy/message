@@ -39,38 +39,35 @@ message.info('first', 'second')
 
 ### Custom labels
 
-Call `message.config()` once, for example at your app's entry, and keep using `message.xxx()` everywhere. A string is printed as is, so you can pass an emoji or any text. Levels you leave out keep the default label.
+Like `axios.defaults`, `message.defaults` holds the labels and is read on every call. Set it once, for example at your app's entry, and keep using `message.xxx()` everywhere. A string is printed as is, so you can pass an emoji or any text. Levels you leave out keep the built-in label.
 
 ```ts
-message.config({
-  info: '💬',
-  success: '✅',
-  warning: { text: '警告' }, // keeps the default yellow badge
-  error: { text: 'ERR', format: ['white', 'bgMagenta'] }, // any styleText format
-})
+message.defaults.info = '💬'
+message.defaults.success = '✅'
+message.defaults.warning = { text: '警告' } // keeps the built-in yellow badge
+message.defaults.error = { text: 'ERR', format: ['white', 'bgMagenta'] } // any styleText format
 
 message.success('done') // ✅ done
 ```
 
 - Pass `format: null` to print the text without styling.
-- Later calls merge with earlier ones. Set a level to `undefined` to restore its default.
-- The config applies to the whole process, so set it in apps and CLIs. Libraries should use `message.create()` instead.
+- Delete a level or set it to `undefined` to restore the built-in label. `message.defaults = {}` resets all of them.
+- `message.defaults` applies to the whole process, so set it in apps and CLIs. Libraries should use `message.create()` instead.
 
-### Scoped instances
+### Instances
 
-`message.create()` returns an instance with its own labels. It inherits the global config, including later `message.config()` calls, while its own settings win and don't leak out.
+Like `axios.create()`, `message.create()` returns a new instance whose defaults are a copy of the current `message.defaults` merged with the given config. After that, changes on either side don't affect the other.
 
 ```ts
 const log = message.create({ info: '📦' })
 
 log.info('installing') // 📦 installing
-log.success('done') // follows the global success label
 message.info('hi') //  INFO  hi
 
-log.config({ error: '💥' }) // only affects log
+log.defaults.error = '💥' // only affects log
 ```
 
-Instances can be nested with `log.create()`. Setting a level to `undefined` in `log.config()` falls back to the inherited label.
+Instances can create instances too: `log.create()`.
 
 Colors follow `NO_COLOR`, `FORCE_COLOR` and whether stdout is a TTY.
 

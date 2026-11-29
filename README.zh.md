@@ -39,38 +39,35 @@ message.info('first', 'second')
 
 ### 自定义标签
 
-在程序入口调用一次 `message.config()`，之后各处照常使用 `message.xxx()`。传入字符串时原样输出，可以是 emoji 或任意文字；没设置的级别保持默认标签。
+和 `axios.defaults` 一样，`message.defaults` 保存着各级标签，每次输出时读取。在程序入口设置一次，之后各处照常使用 `message.xxx()`。传入字符串时原样输出，可以是 emoji 或任意文字；没设置的级别保持内置标签。
 
 ```ts
-message.config({
-  info: '💬',
-  success: '✅',
-  warning: { text: '警告' }, // 沿用默认的黄色底
-  error: { text: 'ERR', format: ['white', 'bgMagenta'] }, // 任意 styleText 格式
-})
+message.defaults.info = '💬'
+message.defaults.success = '✅'
+message.defaults.warning = { text: '警告' } // 沿用内置的黄色底
+message.defaults.error = { text: 'ERR', format: ['white', 'bgMagenta'] } // 任意 styleText 格式
 
 message.success('done') // ✅ done
 ```
 
 - 设置 `format: null` 可以只输出文字、不加样式。
-- 多次调用会与之前的配置合并，把某一级设为 `undefined` 即恢复默认。
-- 配置对整个进程生效，应在应用或 CLI 里设置；库里请改用 `message.create()`。
+- 删除某一级或设为 `undefined` 即恢复内置标签，`message.defaults = {}` 会全部恢复。
+- `message.defaults` 对整个进程生效，应在应用或 CLI 里设置；库里请改用 `message.create()`。
 
-### 独立实例
+### 实例
 
-`message.create()` 返回一个拥有独立标签的实例。它会继承全局配置（包括之后的 `message.config()`），自身的设置优先，且不会影响外部。
+和 `axios.create()` 一样，`message.create()` 返回一个新实例，它的 defaults 是当前 `message.defaults` 的拷贝再合并传入的配置。创建之后，双方的修改互不影响。
 
 ```ts
 const log = message.create({ info: '📦' })
 
 log.info('installing') // 📦 installing
-log.success('done') // 跟随全局的 success 标签
 message.info('hi') //  INFO  hi
 
-log.config({ error: '💥' }) // 只影响 log
+log.defaults.error = '💥' // 只影响 log
 ```
 
-实例可以用 `log.create()` 继续嵌套。在 `log.config()` 里把某一级设为 `undefined`，会回退到继承来的标签。
+实例也能继续创建实例：`log.create()`。
 
 颜色会根据 `NO_COLOR`、`FORCE_COLOR` 以及 stdout 是否为 TTY 自动处理。
 
