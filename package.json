@@ -38,14 +38,16 @@
     "format": "oxfmt .",
     "format:check": "oxfmt --check .",
     "typecheck": "tsc --noEmit",
-    "prepublishOnly": "pnpm build"
+    "prepublishOnly": "pnpm build",
+    "test": "vitest"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
     "oxfmt": "^0.80.0",
     "oxlint": "^1.95.0",
     "tsdown": "^0.23.7",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=22.13"

@@ -1,25 +1,59 @@
 import { styleText } from 'node:util'
 
-type Format = Parameters<typeof styleText>[0]
+export type Format = Parameters<typeof styleText>[0]
+
+export type Level = 'info' | 'success' | 'error' | 'warning'
+
+export interface LabelOptions {
+  text: string
+  /** `styleText` format for the label. `null` prints the text as is. */
+  format?: Format | null
+}
+
+/** A string is printed as is, e.g. an emoji. */
+export type Label = string | LabelOptions
+
+export type MessageOptions = Partial<Record<Level, Label>>
 
 export type Logger = (...data: unknown[]) => void
 
-export interface Message {
-  info: Logger
-  success: Logger
-  error: Logger
-  warning: Logger
+export interface Message extends Record<Level, Logger> {
+  /** Create a new instance that overrides the labels of this one. */
+  create(options?: MessageOptions): Message
 }
 
-function createLogger(label: string, format: Format): Logger {
-  return (...data) => {
-    for (const item of data) console.log(`${styleText(format, ` ${label} `)} ${item}`)
+const levels: Level[] = ['info', 'success', 'error', 'warning']
+
+const defaults: Record<Level, Required<LabelOptions>> = {
+  info: { text: 'INFO', format: ['black', 'bgBlue'] },
+  success: { text: 'DONE', format: ['black', 'bgGreen'] },
+  error: { text: 'ERROR', format: ['black', 'bgRed'] },
+  warning: { text: 'WARN', format: ['black', 'bgYellow'] },
+}
+
+function render(level: Level, label: Label | undefined): string {
+  if (typeof label === 'string') return label
+
+  const text = label?.text ?? defaults[level].text
+  const format = label?.format === undefined ? defaults[level].format : label.format
+
+  return format ? styleText(format, ` ${text} `) : text
+}
+
+function createMessage(options: MessageOptions): Message {
+  const instance = {
+    create: (overrides: MessageOptions = {}) => createMessage({ ...options, ...overrides }),
+  } as Message
+
+  for (const level of levels) {
+    instance[level] = (...data) => {
+      const label = render(level, options[level])
+
+      for (const item of data) console.log(`${label} ${item}`)
+    }
   }
+
+  return instance
 }
 
-export const message: Message = {
-  info: createLogger('INFO', ['black', 'bgBlue']),
-  success: createLogger('DONE', ['black', 'bgGreen']),
-  error: createLogger('ERROR', ['black', 'bgRed']),
-  warning: createLogger('WARN', ['black', 'bgYellow']),
-}
+export const message: Message = createMessage({})

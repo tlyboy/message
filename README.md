@@ -37,6 +37,23 @@ message.warning('warning')
 message.info('first', 'second')
 ```
 
+### Custom labels
+
+`message.create()` returns a new instance. A string is printed as is, so you can pass an emoji or any text. Levels you leave out keep the default label.
+
+```ts
+const log = message.create({
+  info: '💬',
+  success: '✅',
+  warning: { text: '警告' }, // keeps the default yellow badge
+  error: { text: 'ERR', format: ['white', 'bgMagenta'] }, // any styleText format
+})
+
+log.success('done') // ✅ done
+```
+
+Pass `format: null` to print the text without styling. Instances can be extended again with `log.create()`, and the parent is left unchanged.
+
 Colors follow `NO_COLOR`, `FORCE_COLOR` and whether stdout is a TTY.
 
 ### Development
@@ -44,6 +61,7 @@ Colors follow `NO_COLOR`, `FORCE_COLOR` and whether stdout is a TTY.
 ```sh
 pnpm install
 pnpm build
+pnpm test
 pnpm lint
 pnpm format
 pnpm typecheck
