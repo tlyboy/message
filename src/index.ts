@@ -54,10 +54,12 @@ function render(level: Level, label: Label | undefined): string {
 
   if (!format) return text
 
-  // Decide on colors by the stream the line is written to.
-  return styleText(format, ` ${text} `, {
-    stream: toStderr[level] ? process.stderr : process.stdout,
-  })
+  // Decide on colors by the stream the line is written to. Formats are applied
+  // one at a time because Node 22.13 skips the stream check for array formats.
+  const stream = toStderr[level] ? process.stderr : process.stdout
+  const formats = Array.isArray(format) ? format : [format]
+
+  return formats.reduceRight<string>((out, f) => styleText(f, out, { stream }), ` ${text} `)
 }
 
 const copy = (label: Label): Label => (typeof label === 'string' ? label : { ...label })
